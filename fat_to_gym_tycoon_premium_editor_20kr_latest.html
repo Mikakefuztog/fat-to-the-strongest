@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fat to Gym Tycoon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:#192b40;padding:18px;text-align:center}
+h1{color:#ffbb55;margin:5px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px}
+button{background:#f0a52d;color:#18202a;border:0;border-radius:10px;padding:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:hover:not(:disabled){filter:brightness(1.15)}
+main{max-width:850px;margin:auto;padding:12px}
+.panel{background:#1d2d42;border-radius:15px;padding:18px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#30445c;padding:14px;border-radius:10px;text-align:center}
+.stat b{display:block;font-size:25px;color:#ffc15d}
+.character-wrap{position:relative;display:flex;justify-content:center;align-items:center;min-height:205px;padding:8px}
+.character{position:relative;z-index:1;text-align:center;padding:5px;filter:drop-shadow(0 0 8px rgba(255,190,90,.18));transition:filter .35s}
+.character svg{width:190px;height:205px;max-width:100%;overflow:visible;display:block;margin:auto}
+.character{transform-origin:center bottom;transition:transform .18s ease,filter .18s ease}\n.character.training-pulse{filter:drop-shadow(0 0 16px rgba(255,190,90,.65)) !important}
+.body-evolution{margin-top:14px}
+.body-evolution strong{color:#ffc15d}
+.transform-note{color:#9fe8c2;font-weight:bold;text-align:center;min-height:20px}
+.power-aura{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,185,75,.24),rgba(55,214,139,.08) 52%,transparent 72%);filter:blur(5px);transition:transform .35s,opacity .35s;opacity:.25}
+.character-wrap[data-rank="0"] .power-aura{transform:scale(.75)}
+.character-wrap[data-rank="1"] .power-aura{transform:scale(.82);opacity:.3}
+.character-wrap[data-rank="2"] .power-aura{transform:scale(.9);opacity:.36}
+.character-wrap[data-rank="3"] .power-aura{transform:scale(.96);opacity:.42}
+.character-wrap[data-rank="4"] .power-aura{transform:scale(1.02);opacity:.48}
+.character-wrap[data-rank="5"] .power-aura{transform:scale(1.08);opacity:.54}
+.character-wrap[data-rank="6"] .power-aura{transform:scale(1.14);opacity:.6}
+.character-wrap[data-rank="7"] .power-aura{transform:scale(1.2);opacity:.66}
+.character-wrap[data-rank="8"] .power-aura{transform:scale(1.26);opacity:.72}
+.character-wrap[data-rank="9"] .power-aura{transform:scale(1.32);opacity:.78}
+.character-wrap[data-rank="10"] .power-aura,.character-wrap[data-rank="11"] .power-aura,.character-wrap[data-rank="12"] .power-aura,.character-wrap[data-rank="13"] .power-aura,.character-wrap[data-rank="14"] .power-aura,.character-wrap[data-rank="15"] .power-aura,.character-wrap[data-rank="16"] .power-aura,.character-wrap[data-rank="17"] .power-aura,.character-wrap[data-rank="18"] .power-aura,.character-wrap[data-rank="19"] .power-aura,.character-wrap[data-rank="20"] .power-aura,.character-wrap[data-rank="21"] .power-aura,.character-wrap[data-rank="22"] .power-aura,.character-wrap[data-rank="23"] .power-aura,.character-wrap[data-rank="24"] .power-aura,.character-wrap[data-rank="25"] .power-aura,.character-wrap[data-rank="26"] .power-aura,.character-wrap[data-rank="27"] .power-aura,.character-wrap[data-rank="28"] .power-aura,.character-wrap[data-rank="29"] .power-aura{transform:scale(1.4);opacity:.85;box-shadow:0 0 34px rgba(255,190,75,.25)}
+.character-caption{font-size:13px;color:#b8c8dc;text-align:center;margin:0 0 8px}
+.character p{font-size:15px;color:#b8c8dc}
+.big{width:100%;font-size:20px;padding:18px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #42516a;padding:13px 0}
+.item small{display:block;color:#b8c8dc;margin-top:5px}
+.item button{min-width:86px}
+.bar{height:13px;background:#43536b;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:#37d68b;width:0%;transition:.3s}
+footer{text-align:center;color:#9baec4;padding:20px}
+.premium-price{font-size:34px;font-weight:bold;color:#ffc15d;text-align:center;margin:12px 0}
+.premium-feature{padding:10px 0;border-bottom:1px solid #42516a}
+.premium-status{background:#3b3020;border:1px solid #9b702b;border-radius:10px;padding:12px;color:#ffe0a3}
+@media(max-width:520px){.item{align-items:flex-start}.item button{padding:10px 8px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>🍔 FAT TO GYM TYCOON</h1>
+<div>TRAIN • UPGRADE • REBIRTH</div>
+</header>
+
+<nav>
+<button onclick="show('home')">🏠 Hjem</button>
+<button onclick="show('shop')">🛒 Butikk</button>
+<button onclick="show('pets')">🐶 Kjæledyr</button>
+<button onclick="show('worlds')">🌎 Verdener</button>
+<button onclick="show('rebirth')">🔄 Rebirth</button>
+<button onclick="show('premium')">💎 Premium Editor</button>
+</nav>
+
+<main>
+<section id="home">
+<div class="panel">
+<div class="character-wrap" id="characterWrap" data-rank="0">
+<div class="power-aura" aria-hidden="true"></div>
+<div class="character" id="character" aria-label="Din mannlige gym-karakter">
+<div id="characterGraphic" aria-label="Den samme mannlige karakteren, som blir sterkere for hver trening"></div>
+</div>
+</div>
+<h2 id="rankName" style="text-align:center;color:#ffc15d;margin:2px 0 5px">Nivå 1: Gym-begynder</h2>
+<p id="worldName" style="text-align:center">🏠 Start Gym</p>
+<p id="bodyText" class="character-caption">Samme mann gjennom hele spillet. Tren for å øke styrkenivået!</p>
+<div class="stats">
+<div class="stat"><b id="strength">0</b>Styrke</div>
+<div class="stat"><b id="gain">1</b>Per trening</div>
+<div class="stat"><b id="coins">0</b>Gym-mynter</div>
+<div class="stat"><b id="rebirths">0</b>Rebirths</div>
+</div>
+</div>
+<div class="panel body-evolution">
+<h3>🧬 Kroppens utvikling</h3>
+<p id="bodyTierText" style="text-align:center">Startform · x1.00 styrke</p>
+<div class="bar"><div class="fill" id="bodyProgress" style="width:0%"></div></div>
+<p id="bodyProgressText" style="text-align:center">Tren for å bygge muskler!</p>
+<p id="transformNote" class="transform-note"></p>
+</div>
+<div class="panel">
+<h3>🏋️ Karakterens styrkenivå</h3>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<p id="levelText">Tren for å låse opp neste styrkenivå!</p>
+<p id="spaceHint" style="text-align:center;color:#b8c8dc;margin:10px 0 12px">⌨️ Tips: Trykk <b>SPACE</b> for å trene, eller klikk på knappen.</p>
+<button class="big" onclick="train()">💪 TREN!</button>
+</div>
+<div class="panel">
+<h3>📊 Din karakter</h3>
+<p id="details"></p>
+</div>
+</section>
+
+<section id="shop" hidden>
+<div class="panel">
+<h2>🛒 Treningsbutikk</h2>
+<p>Kjøp oppgraderinger med styrke for å få mer styrke per trening.</p>
+<div id="shopItems"></div>
+</div>
+</section>
+
+<section id="pets" hidden>
+<div class="panel">
+<h2>🐶 Kjæledyrbutikk</h2>
+<p>Samle kjæledyr og bytt mellom dem. Bare ett kjæledyr kan være aktivt om gangen.</p>
+<div id="petItems"></div>
+</div>
+</section>
+
+<section id="worlds" hidden>
+<div class="panel">
+<h2>🌎 Treningsverdener</h2>
+<p id="worldBonusText">Hver nye verden gir +10 % ekstra styrke per trening.</p>
+<div id="worldItems"></div>
+</div>
+</section>
+
+<section id="rebirth" hidden>
+<div class="panel">
+<h2>🔄 REBIRTH</h2>
+<div style="font-size:65px;text-align:center">⭐</div>
+<h2 style="color:#42e49c;text-align:center">+30 % permanent styrkebonus</h2>
+<p>Hver rebirth blir dyrere enn den forrige. Du mister styrken og treningsoppgraderingene, men beholder mynter, verdener og rebirth-bonusen.</p>
+<div class="bar"><div class="fill" id="rebirthProgress"></div></div>
+<p id="rebirthText"></p>
+<button class="big" id="rebirthButton" onclick="rebirth()">🔄 REBIRTH NÅ</button>
+</div>
+</section>
+
+<section id="premium" hidden>
+<div class="panel">
+  <h2>💎 Premium Editor</h2>
+  <p>Få muligheten til å justere verdiene i din egen spillprofil.</p>
+  <div class="premium-price">20 kr <span style="font-size:14px;color:#b8c8dc">· engangsbetaling</span></div>
+  <div class="premium-feature">⚡ Endre hvor mye styrke du får per trening</div>
+  <div class="premium-feature">🪙 Justere gym-mynter</div>
+  <div class="premium-feature">🏆 Endre styrkenivå og rebirths</div>
+  <div class="premium-feature">🧬 Velge kroppsnivå og kroppsutvikling</div>
+  <div class="premium-feature">📈 Justere oppgraderinger i din egen profil</div>
+  <div class="premium-feature">🔄 Nullstille din egen spillprofil</div>
+  <p class="premium-status">Betaling er ikke aktivert ennå. Denne siden er bare en forhåndsvisning – ingen penger blir trukket, og redigeringsfunksjonene er ikke låst opp.</p>
+  <button class="big" type="button" disabled>🔒 KJØP PREMIUM – 20 KR (KOMMER SENERE)</button>
+  <p class="character-caption">Ekte kjøp krever innlogging, sikker betalingsbekreftelse og lagring på en server. Det kan ikke sikres med bare en HTML-fil.</p>
+</div>
+</section>
+
+</main>
+<footer>FAT TO GYM TYCOON · Én karakter · Kroppsutvikling 💪</footer>
+
+<script>
+const defaults={
+  strength:0,
+  coins:0,
+  rebirths:0,
+  upgrades:0,
+  machines:0,
+  protein:0,
+  coach:0,
+  golden:0,
+  pet:0,
+  petsOwned:[],
+  rare:false,
+  world:0,
+  total:0,
+  bodyTier:0,
+  bodyProgress:0,
+  bodyTransitions:0
+};
+
+let data={...defaults};
+try{
+  const saved=JSON.parse(localStorage.getItem("fatgym"));
+  if(saved)data={...defaults,...saved};
+}catch(e){
+  console.warn("Kunne ikke laste lagret spill:",e);
+}
+// Behold kjæledyret som allerede var aktivt i eldre lagringer.
+if(!Array.isArray(data.petsOwned))data.petsOwned=[];
+if(data.pet>0 && !data.petsOwned.includes(data.pet-1))data.petsOwned.push(data.pet-1);
+data.bodyTier=Math.max(0,Math.min(4,Number(data.bodyTier)||0));
+data.bodyProgress=Math.max(0,Number(data.bodyProgress)||0);
+data.bodyTransitions=Math.max(0,Number(data.bodyTransitions)||0);
+
+const worlds=[
+  {name:"🏠 Start Gym",cost:0},
+  {name:"🏙️ City Gym",cost:1000},
+  {name:"🌴 Beach Gym",cost:5000},
+  {name:"🔥 Volcano Gym",cost:20000},
+  {name:"👑 Legend Gym",cost:100000}
+];
+
+const pets=[
+  {name:"🐶 Gym-hund",cost:250,bonus:1.5},
+  {name:"🐱 Muskelkatt",cost:1000,bonus:2},
+  {name:"🐉 Styrkedrage",cost:5000,bonus:3},
+  {name:"🐰 Treningskanin",cost:10000,bonus:3.5},
+  {name:"🤖 Robot-hund",cost:20000,bonus:4},
+  {name:"🐻 Isbjørn",cost:40000,bonus:5},
+  {name:"🔥 Føniks",cost:80000,bonus:6},
+  {name:"🦈 Muskelhai",cost:150000,bonus:7.5},
+  {name:"🦄 Enhjørning",cost:300000,bonus:9},
+  {name:"👽 Romvesen",cost:600000,bonus:12},
+  {name:"🦍 Gullgorilla",cost:1200000,bonus:15},
+  {name:"🐲 Kosmisk drage",cost:2500000,bonus:20},
+  {name:"🐺 Titanulv",cost:5000000,bonus:25},
+  {name:"🐯 Galaksetiger",cost:12000000,bonus:35},
+  {name:"🪽 Infinity-føniks",cost:30000000,bonus:50}
+];
+
+// Kroppen utvikler seg for hver eneste trening – ikke når nivået øker.
+// Når en form blir maksimalt buff, får den samme mannen neste metalliske kropp,
+// og muskelutviklingen starter på nytt med et høyere treningskrav.
+const bodyForms=[
+  {name:"Startform",short:"Vanlig kropp",bonus:1,required:60,skin:"#d99a70",outline:"#925d43",suit:"#2f6f83",glow:"rgba(255,190,90,.18)"},
+  {name:"Gullkropp",short:"Gull",bonus:2,required:300,skin:"#f4c542",outline:"#a87517",suit:"#b7791f",glow:"rgba(255,204,55,.45)"},
+  {name:"Diamantkropp",short:"Diamant",bonus:3,required:1500,skin:"#78e8f4",outline:"#168da8",suit:"#126b9c",glow:"rgba(75,225,255,.48)"},
+  {name:"Sølvkropp",short:"Sølv",bonus:3.5,required:7500,skin:"#d5dce5",outline:"#7c8999",suit:"#66778d",glow:"rgba(220,235,255,.48)"},
+  {name:"Obsidian-kropp",short:"Obsidian",bonus:5,required:37500,skin:"#55456f",outline:"#211a31",suit:"#30243f",glow:"rgba(154,91,255,.52)"}
+];
+
+function bodyMultiplier(){
+  return bodyForms[data.bodyTier].bonus;
+}
+
+function bodyProgressPercent(){
+  if(data.bodyTier>=bodyForms.length-1 && data.bodyProgress>=bodyForms[data.bodyTier].required)return 100;
+  return Math.max(0,Math.min(100,(data.bodyProgress/bodyForms[data.bodyTier].required)*100));
+}
+
+// Draw one consistent male character. His shoulders, arms and chest grow smoothly
+// with every SPACE press or training-button click. His face, hair and identity stay the same.
+function renderCharacter(){
+  const form=bodyForms[data.bodyTier];
+  // Bruk samlet utvikling på tvers av alle kroppene, slik at musklene
+  // aldri blir mindre når spilleren låser opp en ny metallkropp.
+  const tierProgress=bodyProgressPercent()/100;
+  const p=Math.min(1,(data.bodyTier+tierProgress)/(bodyForms.length-1));
+  const shoulder=31+24*p;
+  const belly=37-16*p;
+  const waist=34-17*p;
+  const armWidth=13+18*p;
+  const bicep=8+14*p;
+  const legWidth=15+9*p;
+  const chestLineOpacity=(0.18+0.82*p).toFixed(2);
+  const absOpacity=Math.max(0,(p-0.12)/0.88).toFixed(2);
+  const cx=90;
+  const leftShoulder=cx-shoulder;
+  const rightShoulder=cx+shoulder;
+  const torsoPath=`M ${leftShoulder} 76 C ${leftShoulder-8} 91 ${cx-belly+2} 104 ${cx-belly} 123 C ${cx-belly-2} 141 ${cx-waist-5} 153 ${cx-waist} 160 L ${cx+waist} 160 C ${cx+waist+5} 153 ${cx+belly+2} 141 ${cx+belly} 123 C ${cx+belly-2} 104 ${rightShoulder+8} 91 ${rightShoulder} 76 Q ${cx} 64 ${leftShoulder} 76 Z`;
+  const leftArm=`M ${leftShoulder+2} 82 C ${leftShoulder-10} 89 42 105 38 125`;
+  const rightArm=`M ${rightShoulder-2} 82 C ${rightShoulder+10} 89 138 105 142 125`;
+  const leftLeg=`M ${cx-24} 151 L ${cx-(20+legWidth/2)} 181 Q ${cx-(21+legWidth/2)} 189 ${cx-21} 190 L ${cx-6} 190 L ${cx-3} 155 Z`;
+  const rightLeg=`M ${cx+24} 151 L ${cx+(20+legWidth/2)} 181 Q ${cx+(21+legWidth/2)} 189 ${cx+21} 190 L ${cx+6} 190 L ${cx+3} 155 Z`;
+  const graphic=document.getElementById("characterGraphic");
+  graphic.innerHTML=`<svg viewBox="0 0 180 205" role="img" aria-label="Samme mannlige karakter, ${form.name}, ${Math.round(p*100)} prosent muskelutvikling">
+    <defs>
+      <linearGradient id="bodyMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity=".42"/><stop offset="38%" stop-color="${form.skin}"/><stop offset="100%" stop-color="${form.outline}"/></linearGradient>
+      <linearGradient id="shirtMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity=".25"/><stop offset="100%" stop-color="${form.suit}"/></linearGradient>
+    </defs>
+    <ellipse cx="90" cy="196" rx="52" ry="7" fill="#0b1420" opacity=".48"/>
+    <path d="${leftLeg}" fill="#344e6b" stroke="#17283a" stroke-width="3"/>
+    <path d="${rightLeg}" fill="#344e6b" stroke="#17283a" stroke-width="3"/>
+    <path d="M 52 183 Q 46 187 47 193 L 81 193 Q 83 187 76 183 Z M 128 183 Q 134 187 133 193 L 99 193 Q 97 187 104 183 Z" fill="#202c3d"/>
+    <path d="${leftArm}" fill="none" stroke="url(#bodyMetal)" stroke-width="${armWidth}" stroke-linecap="round"/>
+    <path d="${rightArm}" fill="none" stroke="url(#bodyMetal)" stroke-width="${armWidth}" stroke-linecap="round"/>
+    <circle cx="37" cy="128" r="${bicep}" fill="url(#bodyMetal)" stroke="${form.outline}" stroke-width="2"/>
+    <circle cx="143" cy="128" r="${bicep}" fill="url(#bodyMetal)" stroke="${form.outline}" stroke-width="2"/>
+    <path d="${torsoPath}" fill="url(#bodyMetal)" stroke="${form.outline}" stroke-width="3"/>
+    <path d="M ${cx-shoulder+7} 91 Q 90 ${83-4*p} ${cx+shoulder-7} 91" fill="none" stroke="#ffffff" stroke-opacity=".24" stroke-width="3"/>
+    <path d="M 90 96 C ${cx-17-8*p} 85 ${cx-34-5*p} 103 ${cx-25} 116 C ${cx-16} 123 82 119 90 114 C 98 119 ${cx+16} 123 ${cx+25} 116 C ${cx+34+5*p} 103 ${cx+17+8*p} 85 90 96 Z" fill="url(#shirtMetal)" stroke="${form.outline}" stroke-width="2" opacity="${(0.72+0.25*p).toFixed(2)}"/>
+    <path d="M 90 99 L 90 151" stroke="#ffffff" stroke-opacity="${chestLineOpacity}" stroke-width="2.5"/>
+    <path d="M ${cx-13} 127 Q 90 132 ${cx-12} 138 M ${cx+13} 127 Q 90 132 ${cx+12} 138 M ${cx-11} 143 Q 90 148 ${cx+11} 143" fill="none" stroke="${form.outline}" stroke-opacity="${absOpacity}" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M ${cx-shoulder-3} 83 Q ${cx-shoulder-13} 93 47 105 M ${cx+shoulder+3} 83 Q ${cx+shoulder+13} 93 133 105" fill="none" stroke="#ffffff" stroke-opacity="${chestLineOpacity}" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="90" cy="48" r="31" fill="url(#bodyMetal)" stroke="${form.outline}" stroke-width="3"/>
+    <path d="M 60 43 Q 62 13 91 14 Q 119 15 121 43 Q 110 30 99 31 Q 82 38 60 43 Z" fill="#493226"/>
+    <path d="M 68 57 Q 90 74 112 57 Q 108 79 90 80 Q 72 78 68 57 Z" fill="#493226" opacity=".9"/>
+    <ellipse cx="79" cy="48" rx="3" ry="4" fill="#20202a"/><ellipse cx="101" cy="48" rx="3" ry="4" fill="#20202a"/>
+    <path d="M 82 61 Q 90 67 98 61" fill="none" stroke="#743c32" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 76 38 Q 81 35 85 38 M 96 38 Q 101 35 105 38" fill="none" stroke="#493226" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 70 88 Q 90 94 110 88" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`;
+  const character=document.getElementById("character");
+  character.style.filter=`drop-shadow(0 0 ${8+data.bodyTier*4+Math.round(p*8)}px ${form.glow})`;
+  // Han vokser også litt i størrelse mens han blir sterkere i den aktuelle kroppen.
+  character.style.transform=`scale(${(1+0.38*p).toFixed(3)})`;
+}
+
+// 30 styrkenivåer for den samme mannlige karakteren.
+// Fremgangen vises med rang, treningsutstyr og aura – karakteren byttes aldri ut.
+const characterRanks=[
+  {name:"Gym-begynder",required:0},
+  {name:"Første løft",required:10},
+  {name:"Stødig trener",required:25},
+  {name:"Manual-nybegynner",required:50},
+  {name:"Jernløfter",required:100},
+  {name:"Sterk gymkamerat",required:180},
+  {name:"Styrkebygger",required:300},
+  {name:"Vektmester",required:500},
+  {name:"Gym-helt",required:800},
+  {name:"Kraftløfter",required:1200},
+  {name:"Superløfter",required:1800},
+  {name:"Elite-trener",required:2600},
+  {name:"Muskelmester",required:3700},
+  {name:"Titan-løfter",required:5200},
+  {name:"Gym-legende",required:7200},
+  {name:"Mester av jern",required:10000},
+  {name:"Ultra-løfter",required:14000},
+  {name:"Myteisk styrke",required:20000},
+  {name:"Kosmisk trener",required:28000},
+  {name:"Galakse-løfter",required:40000},
+  {name:"Stjerne-titan",required:60000},
+  {name:"Univers-mester",required:90000},
+  {name:"Omega-løfter",required:130000},
+  {name:"Hyper-styrke",required:190000},
+  {name:"Legendarisk titan",required:275000},
+  {name:"Konge av gymmet",required:400000},
+  {name:"Ustoppelig løfter",required:600000},
+  {name:"Evig styrke",required:900000},
+  {name:"Infinity-mester",required:1400000},
+  {name:"Ultimate gym-legende",required:2200000}
+];
+
+// Flere oppgraderinger. Bonusen legges sammen per nivå i hver kategori.
+const upgradeTypes=[
+  {key:"upgrades",name:"🏋️ Bedre manualer",description:"+50 % styrke per nivå",baseCost:25,growth:1.65,bonus:0.50},
+  {key:"machines",name:"⚙️ Supermaskin",description:"+40 % styrke per nivå",baseCost:100,growth:2,bonus:0.40},
+  {key:"protein",name:"🥤 Protein-stasjon",description:"+75 % styrke per nivå",baseCost:250,growth:2.05,bonus:0.75},
+  {key:"coach",name:"🧑‍🏫 Personlig trener",description:"+100 % styrke per nivå",baseCost:750,growth:2.20,bonus:1.00},
+  {key:"golden",name:"🏆 Gullvekter",description:"+150 % styrke per nivå",baseCost:2500,growth:2.40,bonus:1.50}
+];
+
+function save(){
+  try{
+    localStorage.setItem("fatgym",JSON.stringify(data));
+  }catch(e){
+    console.warn("Kunne ikke lagre spillet:",e);
+  }
+}
+
+function formatNumber(value){
+  return Math.floor(value).toLocaleString("no-NO");
+}
+
+// Hver verden gir 10 % ekstra styrke. Bonusen beholdes etter rebirth.
+function worldMultiplier(){
+  return 1+(data.world*0.10);
+}
+
+function multiplier(){
+  let result=Math.pow(1.3,data.rebirths);
+  for(const upgrade of upgradeTypes){
+    result*=1+(data[upgrade.key]||0)*upgrade.bonus;
+  }
+  result*=data.pet?pets[data.pet-1].bonus:1;
+  result*=data.rare?2:1;
+  result*=worldMultiplier();
+  result*=bodyMultiplier();
+  return result;
+}
+
+function gain(){
+  return Math.round(multiplier()*10)/10;
+}
+
+function upgradeCost(upgrade){
+  return Math.floor(upgrade.baseCost*Math.pow(upgrade.growth,data[upgrade.key]||0));
+}
+
+// Første rebirth koster 500 styrke. Prisen øker med 80 % for hver rebirth.
+function rebirthCost(){
+  return Math.floor(500*Math.pow(1.8,data.rebirths));
+}
+
+function train(){
+  const amount=gain();
+  data.strength+=amount;
+  data.total+=amount;
+  data.coins+=Math.max(1,Math.floor(amount/2));
+
+  // Hvert trykk bygger muskler synlig. Hver ny kropp krever 5x flere treninger enn den forrige. Når nåværende kropp er maks buff,
+  // utvikler den samme mannen seg til neste kropp og starter muskelmåleren på nytt.
+  if(data.bodyTier<bodyForms.length-1){
+    data.bodyProgress++;
+    if(data.bodyProgress>=bodyForms[data.bodyTier].required){
+      data.bodyTier++;
+      data.bodyProgress=0;
+      data.bodyTransitions++;
+    }
+  }else{
+    data.bodyProgress=Math.min(bodyForms[data.bodyTier].required,data.bodyProgress+1);
+  }
+  save();
+  render();
+}
+
+function buyUpgrade(key){
+  const upgrade=upgradeTypes.find(item=>item.key===key);
+  if(!upgrade)return;
+  const cost=upgradeCost(upgrade);
+  if(data.strength<cost)return;
+  data.strength-=cost;
+  data[upgrade.key]=(data[upgrade.key]||0)+1;
+  save();
+  render();
+}
+
+function buyPet(i){
+  const pet=pets[i];
+  if(!pet||data.coins<pet.cost||data.petsOwned.includes(i))return;
+  data.coins-=pet.cost;
+  data.petsOwned.push(i);
+  data.pet=i+1;
+  save();
+  render();
+}
+
+function equipPet(i){
+  if(!data.petsOwned.includes(i))return;
+  data.pet=i+1;
+  save();
+  render();
+}
+
+function buyRare(){
+  if(data.coins<1000||data.rare)return;
+  data.coins-=1000;
+  data.rare=true;
+  save();
+  render();
+}
+
+function buyWorld(i){
+  if(i!==data.world+1||data.total<worlds[i].cost)return;
+  data.world=i;
+  save();
+  render();
+}
+
+function rebirth(){
+  if(data.strength<rebirthCost())return;
+  data.strength=0;
+  data.upgrades=0;
+  data.machines=0;
+  data.protein=0;
+  data.coach=0;
+  data.golden=0;
+  data.pet=0;
+  data.rare=false;
+  data.rebirths++;
+  save();
+  render();
+}
+
+function show(id){
+  document.querySelectorAll("main section").forEach(section=>section.hidden=true);
+  document.getElementById(id).hidden=false;
+  render();
+}
+
+// Tren med mellomromstasten (SPACE). Ikke tren mens du skriver eller bruker knapper.
+document.addEventListener("keydown",event=>{
+  if(event.code!=="Space" || event.repeat)return;
+
+  const target=event.target;
+  const tag=target && target.tagName ? target.tagName.toUpperCase() : "";
+  const isTyping=target && (target.isContentEditable || ["INPUT","TEXTAREA","SELECT"].includes(tag));
+  const isControl=["BUTTON","A"].includes(tag);
+
+  if(isTyping || isControl)return;
+
+  // Hindre at siden ruller ned når SPACE brukes til trening.
+  event.preventDefault();
+  train();
+});
+
+function render(){
+  const s=data.strength;
+  document.getElementById("strength").textContent=formatNumber(s);
+  document.getElementById("gain").textContent=gain();
+  document.getElementById("coins").textContent=formatNumber(data.coins);
+  document.getElementById("rebirths").textContent=formatNumber(data.rebirths);
+  document.getElementById("worldName").textContent=worlds[data.world].name;
+
+  let rankIndex=0;
+  for(let i=0;i<characterRanks.length;i++){
+    if(data.total>=characterRanks[i].required)rankIndex=i;
+    else break;
+  }
+  const currentRank=characterRanks[rankIndex];
+  const nextRank=characterRanks[rankIndex+1];
+  const rankStart=currentRank.required;
+  const rankEnd=nextRank?nextRank.required:currentRank.required;
+  const rankProgress=nextRank
+    ? Math.max(0,Math.min(100,((data.total-rankStart)/(rankEnd-rankStart))*100))
+    : 100;
+
+  // Styrkenivået er bare en tittel. Kroppen endrer seg for hver trening.
+  document.getElementById("characterWrap").dataset.rank=String(rankIndex);
+  renderCharacter();
+  const currentBody=bodyForms[data.bodyTier];
+  const bodyPercent=bodyProgressPercent();
+  document.getElementById("bodyTierText").textContent=
+    currentBody.name+" · "+currentBody.short+" · x"+currentBody.bonus+" styrke";
+  document.getElementById("bodyProgress").style.width=bodyPercent+"%";
+  document.getElementById("bodyProgressText").textContent=data.bodyTier<bodyForms.length-1
+    ? formatNumber(data.bodyProgress)+" / "+formatNumber(currentBody.required)+" treninger · "+bodyPercent.toFixed(0)+" % til neste kropp"
+    : (bodyPercent>=100?"Maksimal Obsidian-kropp nådd!":""+formatNumber(data.bodyProgress)+" / "+formatNumber(currentBody.required)+" treninger · "+bodyPercent.toFixed(0)+" % til full Obsidian");
+  document.getElementById("transformNote").textContent=data.bodyTransitions>0
+    ? "✨ Kroppsutviklinger fullført: "+data.bodyTransitions+" · Fortsett å trene for neste form!"
+    : "Hver ny kropp krever 5x så mange treninger som den forrige!";
+  document.getElementById("rankName").textContent=
+    `Styrkenivå ${rankIndex+1}/${characterRanks.length}: ${currentRank.name}`;
+  document.getElementById("bodyText").textContent=nextRank
+    ? `${formatNumber(data.total)} samlet treningsstyrke · Neste nivå: ${nextRank.name} ved ${formatNumber(nextRank.required)}`
+    : `Maksnivå nådd! ${formatNumber(data.total)} samlet treningsstyrke.`;
+  document.getElementById("progress").style.width=rankProgress+"%";
+  document.getElementById("levelText").textContent=nextRank
+    ? `Nivåfremgang: ${rankProgress.toFixed(0)} % · Tren videre for å nå ${nextRank.name}!`
+    : "Du har nådd det høyeste styrkenivået!";
+
+  const upgradeDetails=upgradeTypes.map(upgrade=>
+    upgrade.name+": "+(data[upgrade.key]||0)
+  ).join(" | ");
+  document.getElementById("details").textContent=
+    upgradeDetails+
+    " | Kjæledyr: "+(data.pet?pets[data.pet-1].name:"Ingen")+
+    " | Kropp: "+bodyForms[data.bodyTier].name+" x"+bodyMultiplier()+
+    " | Verdensbonus: x"+worldMultiplier().toFixed(2)+
+    " | Total bonus: x"+multiplier().toFixed(2);
+
+  document.getElementById("shopItems").innerHTML=upgradeTypes.map(upgrade=>{
+    const cost=upgradeCost(upgrade);
+    const level=data[upgrade.key]||0;
+    return `<div class="item">
+      <div><b>${upgrade.name}</b>
+      <small>${upgrade.description} · Nivå ${level}</small>
+      Pris: ${formatNumber(cost)} styrke</div>
+      <button ${s<cost?"disabled":""} onclick="buyUpgrade('${upgrade.key}')">KJØP</button>
+    </div>`;
+  }).join("")+`<div class="item">
+      <div><b>💎 Sjeldent styrkekort</b>
+      <small>Dobler treningsstyrken permanent</small>
+      Pris: 1000 mynter</div>
+      <button ${data.rare||data.coins<1000?"disabled":""} onclick="buyRare()">${data.rare?"EID":"KJØP"}</button>
+    </div>`;
+
+  document.getElementById("petItems").innerHTML=pets.map((pet,i)=>{
+    const owned=data.petsOwned.includes(i);
+    const equipped=data.pet===i+1;
+    let buttonText=owned?(equipped?"UTSTYRT":"UTSTYR"):"KJØP";
+    let buttonAction=owned?`equipPet(${i})`:`buyPet(${i})`;
+    let disabled=equipped||(!owned&&data.coins<pet.cost);
+    return `<div class="item">
+      <div><b>${pet.name}</b>
+      <small>x${pet.bonus} treningsstyrke · ${formatNumber(pet.cost)} mynter${owned?" · EID":""}</small></div>
+      <button ${disabled?"disabled":""} onclick="${buttonAction}">${buttonText}</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("worldBonusText").textContent=
+    "Din verdensbonus er x"+worldMultiplier().toFixed(2)+" ("+
+    Math.round(data.world*10)+" % ekstra styrke). Hver nye verden gir +10 % og bonusen beholdes etter rebirth.";
+
+  document.getElementById("worldItems").innerHTML=worlds.map((world,i)=>{
+    const bonus=1+(i*0.10);
+    const status=i===data.world?"Aktiv verden":i<data.world?"Låst opp":"Krever "+formatNumber(world.cost)+" samlet styrke";
+    const reward=i===0?"Startbonus x1.00":"Verdensbonus x"+bonus.toFixed(2)+" ("+(i*10)+" % ekstra)";
+    return `<div class="item">
+      <div><b>${world.name}</b>
+      <small>${status} · ${reward}</small></div>
+      <button ${i<=data.world||i!==data.world+1||data.total<world.cost?"disabled":""}
+      onclick="buyWorld(${i})">${i===data.world?"AKTIV":i<data.world?"ÅPNET":"LÅS OPP"}</button>
+    </div>`;
+  }).join("");
+
+  const nextCost=rebirthCost();
+  const rebirthPercent=Math.min(100,(s/nextCost)*100);
+  document.getElementById("rebirthProgress").style.width=rebirthPercent+"%";
+  document.getElementById("rebirthText").textContent=
+    formatNumber(s)+" / "+formatNumber(nextCost)+" styrke · Rebirth-bonus: x"+
+    Math.pow(1.3,data.rebirths).toFixed(2)+" · Neste rebirth koster 80 % mer enn forrige";
+  document.getElementById("rebirthButton").disabled=s<nextCost;
+}
+
+render();
+</script>
+</body>
+</html>
