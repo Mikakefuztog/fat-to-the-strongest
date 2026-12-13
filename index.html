@@ -599,5 +599,50 @@ function render(){
 
 render();
 </script>
+<div id="login-box">
+  <h2>Logg inn / Opprett konto</h2>
+  <input id="email" type="email" placeholder="E-post">
+  <input id="password" type="password" placeholder="Passord">
+  <button onclick="signUp()">Opprett konto</button>
+  <button onclick="signIn()">Logg inn</button>
+  <p id="login-message"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://rvkcmretzskgnosumxma.supabase.co";
+const SUPABASE_KEY = "sb_publishable_k5PGQz3w0s9mlxeHkD-6jg_pZ789L_f";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function signUp() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  document.getElementById("login-message").textContent =
+    error ? error.message : "Sjekk e-posten din for bekreftelse!";
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  document.getElementById("login-message").textContent =
+    error ? error.message : "Du er logget inn!";
+}
+</script>  
 </body>
 </html>
