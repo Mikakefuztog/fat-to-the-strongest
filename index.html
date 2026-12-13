@@ -1,475 +1,129 @@
-<!DOCTYPE html>
-<html lang="no">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fat to Gym Tycoon</title>
+<!-- LEGG TIL DENNE KNAPPEN I <nav>, SAMMEN MED DE ANDRE KNAPPENE -->
+<button onclick="show('ownership')">👑 Selg spillet</button>
+<button onclick="show('leaderboard')">🏆 Toppliste</button>
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
-header{background:#192b40;padding:20px;text-align:center}
-h1{margin:0;color:#ffbd45}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}
-button{background:#ffad32;color:#171717;border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer}
-button:hover{filter:brightness(1.12)}
-button:disabled{opacity:.45;cursor:not-allowed}
-main{max-width:1000px;margin:auto;padding:15px}
-.panel{background:#1b2b40;border:1px solid #30445e;border-radius:14px;padding:18px;margin:12px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat{background:#263b55;padding:14px;border-radius:10px;text-align:center}
-.stat strong{display:block;font-size:22px;color:#ffc15a;margin-top:5px}
-.character{font-size:85px;text-align:center;margin:10px}
-.progress{height:14px;background:#35465b;border-radius:20px;overflow:hidden}
-.progress div{height:100%;background:#ffb438;width:0%}
-.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #3b4d62}
-.item:last-child{border:0}
-.small{color:#b8c5d5;font-size:13px}
-.hidden{display:none}
-input{padding:10px;border-radius:8px;border:1px solid #52657d;background:#101827;color:white;max-width:100%}
-.notice{background:#493d20;padding:12px;border-radius:8px;color:#ffe2a0}
-.danger{background:#713333;color:white}
-.green{background:#267c53;color:white}
-footer{text-align:center;padding:25px;color:#8292a6}
-</style>
-</head>
+<!-- LEGG TIL DISSE SEKSJONENE FØR </main> -->
 
-<body>
+<section id="ownership" hidden>
+  <div class="panel">
+    <h2>👑 Kjøp hele Fat to Gym Tycoon</h2>
+    <div class="premium-price">500 kr</div>
+    <p>Kjøperen kan sende en forespørsel om å kjøpe hele spillet.</p>
+    <p>Du må betale før eierskapet kan overføres.</p>
+    <button class="big" onclick="sendOwnershipRequest()">
+      📩 Send kjøpsforespørsel
+    </button>
+    <p id="ownershipMessage"></p>
+  </div>
 
-<header>
-<h1>💪 FAT TO GYM TYCOON</h1>
-<p>TRAIN • UPGRADE • REBIRTH</p>
-</header>
-
-<nav>
-<button onclick="showPage('home')">🏠 Hjem</button>
-<button onclick="showPage('shop')">🛒 Butikk</button>
-<button onclick="showPage('pets')">🐾 Kjæledyr</button>
-<button onclick="showPage('worlds')">🌍 Verdener</button>
-<button onclick="showPage('rebirth')">♻️ Rebirth</button>
-<button onclick="showPage('ownership')">👑 Eierskap</button>
-</nav>
-
-<main>
-
-<section id="home" class="page">
-<div class="panel">
-<h2>Tren karakteren din!</h2>
-<div class="character" id="character">🧍</div>
-<div class="stats">
-<div class="stat">Styrke<strong id="strength">0</strong></div>
-<div class="stat">Mynter<strong id="coins">0</strong></div>
-<div class="stat">Rebirths<strong id="rebirths">0</strong></div>
-<div class="stat">Styrke per trykk<strong id="gain">1</strong></div>
-<div class="stat">Total styrke<strong id="total">0</strong></div>
-<div class="stat">Multiplikator<strong id="multiplier">x1</strong></div>
-</div>
-<br>
-<button style="width:100%;font-size:20px" onclick="train()">🏋️ TRENING</button>
-<p class="small">Du kan også trykke SPACE for å trene.</p>
-</div>
-
-<div class="panel">
-<h3>🏆 Neste rang</h3>
-<p id="rank">Nybegynner</p>
-<div class="progress"><div id="rankProgress"></div></div>
-<p id="rankText" class="small"></p>
-</div>
-
-<div class="panel">
-<h3>📈 Opplåsinger</h3>
-<div id="unlockList"></div>
-</div>
+  <div class="panel">
+    <h2>📋 Eierens forespørsler</h2>
+    <div id="ownershipRequests"></div>
+  </div>
 </section>
 
-<section id="shop" class="page hidden">
-<div class="panel">
-<h2>🛒 Oppgraderinger</h2>
-<div id="upgradeList"></div>
-</div>
+<section id="leaderboard" hidden>
+  <div class="panel">
+    <h2>🏆 Toppliste – Topp 100</h2>
+    <p>Topplisten krever at spillernes poeng lagres i Supabase.</p>
+    <div id="leaderboardItems">
+      Topplisten er ikke koblet til databasen ennå.
+    </div>
+  </div>
 </section>
-
-<section id="pets" class="page hidden">
-<div class="panel">
-<h2>🐾 Kjæledyr</h2>
-<p class="small">Kjøp kjæledyr for å få ekstra styrke.</p>
-<div id="petList"></div>
-</div>
-</section>
-
-<section id="worlds" class="page hidden">
-<div class="panel">
-<h2>🌍 Verdener</h2>
-<div id="worldList"></div>
-</div>
-</section>
-
-<section id="rebirth" class="page hidden">
-<div class="panel">
-<h2>♻️ Rebirth</h2>
-<p>Hver Rebirth gir en ny permanent styrkemultiplikator.</p>
-<p>Bonus: x2, x4, x6, x8, x10, x12 ...</p>
-<p>Pris: <strong id="rebirthCost">10 000</strong> styrke</p>
-<button onclick="rebirth()">GJØR REBIRTH</button>
-</div>
-</section>
-
-<section id="ownership" class="page hidden">
-<div class="panel">
-<h2>👑 Kjøp hele spillet</h2>
-<p>Du kan sende en forespørsel om å kjøpe eierskapet til Fat to Gym Tycoon for <strong>500 kr</strong>.</p>
-<p class="notice">Dette er foreløpig en demonstrasjon. Kjøpsforespørsler lagres bare i denne nettleseren. Ekte Visa-betaling og eierskapsoverføring krever en sikker server og betalingsbekreftelse.</p>
-<button onclick="sendPurchaseRequest()">Send kjøpsforespørsel – 500 kr</button>
-<p id="purchaseMessage"></p>
-</div>
-
-<div class="panel">
-<h2>📨 Kjøpsforespørsler – eierpanel</h2>
-<div id="requestList"></div>
-</div>
-
-<div class="panel">
-<h3>👤 Nåværende eier</h3>
-<p id="ownerDisplay"></p>
-</div>
-</section>
-
-</main>
-
-<footer>Fat to Gym Tycoon</footer>
 
 <script>
-const defaults={
- strength:0,coins:0,rebirths:0,
- upgrades:0,machines:0,protein:0,coach:0,golden:0,
- turbo:0,megaProtein:0,titanWeights:0,robotTrainer:0,cosmicEnergy:0,
- pet:0,petsOwned:[],rare:false,world:0,
- total:0,bodyTier:0,bodyProgress:0
-};
+/*
+  KJØPSFOrespørsler – FORELØPIG DEMO
 
-let data;
-try{
- data={...defaults,...JSON.parse(localStorage.getItem("fatgym")||"{}")};
-}catch(e){
- data={...defaults};
+  Dette lagrer bare forespørsler i nettleseren.
+  Det fungerer ikke mellom forskjellige brukere eller enheter.
+
+  Ekte betaling og eierskapsoverføring må håndteres
+  av en sikker server og bekreftes av betalingsleverandøren.
+*/
+
+function sendOwnershipRequest(){
+  const requests = JSON.parse(
+    localStorage.getItem("fatgym_ownership_requests") || "[]"
+  );
+
+  const user = supabaseClient.auth.getUser();
+
+  user.then(({data,error})=>{
+    if(error || !data.user){
+      document.getElementById("ownershipMessage").textContent =
+        "Du må logge inn før du kan sende en forespørsel.";
+      return;
+    }
+
+    if(requests.some(r=>r.email===data.user.email && r.status==="pending")){
+      document.getElementById("ownershipMessage").textContent =
+        "Du har allerede en ventende forespørsel.";
+      return;
+    }
+
+    requests.push({
+      email:data.user.email,
+      price:500,
+      status:"pending",
+      date:new Date().toISOString()
+    });
+
+    localStorage.setItem(
+      "fatgym_ownership_requests",
+      JSON.stringify(requests)
+    );
+
+    document.getElementById("ownershipMessage").textContent =
+      "Forespørselen er registrert i denne nettleseren.";
+    renderOwnershipRequests();
+  });
 }
 
-const upgradeTypes=[
- {key:"upgrades",name:"🏋️ Bedre manualer",description:"+50 % styrke per nivå",baseCost:25,growth:1.65,bonus:.50},
- {key:"machines",name:"⚙️ Supermaskin",description:"+40 % styrke per nivå",baseCost:100,growth:2,bonus:.40},
- {key:"protein",name:"🥤 Protein-stasjon",description:"+75 % styrke per nivå",baseCost:250,growth:2.05,bonus:.75},
- {key:"coach",name:"🧑‍🏫 Personlig trener",description:"+100 % styrke per nivå",baseCost:750,growth:2.20,bonus:1},
- {key:"golden",name:"🏆 Gullvekter",description:"+150 % styrke per nivå",baseCost:2500,growth:2.40,bonus:1.5},
- {key:"turbo",name:"⚡ Turbo-trening",description:"x2 styrke per nivå",baseCost:150000,growth:2.2,bonus:2},
- {key:"megaProtein",name:"🧪 Mega-protein",description:"x2 styrke per nivå",baseCost:400000,growth:2.2,bonus:2},
- {key:"titanWeights",name:"🏆 Titan-vekter",description:"x2 styrke per nivå",baseCost:1200000,growth:2.2,bonus:2},
- {key:"robotTrainer",name:"🤖 Robot-trener",description:"x2 styrke per nivå",baseCost:3600000,growth:2.2,bonus:2},
- {key:"cosmicEnergy",name:"🌌 Kosmisk energi",description:"x2 styrke per nivå",baseCost:11000000,growth:2.2,bonus:2}
-];
+function renderOwnershipRequests(){
+  const container=document.getElementById("ownershipRequests");
+  if(!container)return;
 
-const pets=[
- {name:"🐶 Hund",cost:500,bonus:1.2},
- {name:"🐱 Katt",cost:1500,bonus:1.5},
- {name:"🐰 Kanin",cost:5000,bonus:2},
- {name:"🐲 Drage",cost:15000,bonus:3},
- {name:"🦁 Løve",cost:50000,bonus:5},
- {name:"🦖 Dinosaur",cost:150000,bonus:8},
- {name:"👽 Alien",cost:500000,bonus:12},
- {name:"🌟 Stjerne",cost:1500000,bonus:20},
- {name:"🔥 Føniks",cost:5000000,bonus:35},
- {name:"🌌 Kosmisk drage",cost:15000000,bonus:60}
-];
+  const requests=JSON.parse(
+    localStorage.getItem("fatgym_ownership_requests") || "[]"
+  );
 
-const worlds=[
- {name:"🌳 Startverden",cost:0},
- {name:"🏜️ Ørkenverden",cost:10000},
- {name:"❄️ Isverden",cost:100000},
- {name:"🌋 Vulkanverden",cost:1000000},
- {name:"🌌 Romverden",cost:10000000}
-];
-
-const ranks=[
- "Nybegynner","Trener","Sterk","Supersterk","Mester",
- "Gym-legende","Titan","Mytisk","Kosmisk","Gud"
-];
-
-function save(){
- localStorage.setItem("fatgym",JSON.stringify(data));
-}
-
-function formatNumber(n){
- return Math.floor(n).toLocaleString("no-NO");
-}
-
-function worldMultiplier(){
- return 1+(data.world*.10);
-}
-
-function bodyMultiplier(){
- return 1+(data.bodyTier*.10);
-}
-
-function multiplier(){
- let result=data.rebirths>0?data.rebirths*2:1;
-
- for(const u of upgradeTypes){
-  if(["turbo","megaProtein","titanWeights","robotTrainer","cosmicEnergy"].includes(u.key)){
-   result*=Math.pow(2,data[u.key]||0);
-  }else{
-   result*=1+(data[u.key]||0)*u.bonus;
+  if(requests.length===0){
+    container.textContent="Ingen forespørsler ennå.";
+    return;
   }
- }
 
- if(data.pet)result*=pets[data.pet-1].bonus;
- if(data.rare)result*=2;
-
- result*=worldMultiplier();
- result*=bodyMultiplier();
-
- if(data.total>=100000)result*=2;
- if(data.total>=10000000)result*=1.10;
- if(data.total>=100000000)result*=5;
-
- return result;
+  container.innerHTML=requests.map((request,index)=>`
+    <div class="item">
+      <div>
+        <b>${request.email}</b>
+        <small>Pris: ${request.price} kr</small>
+        <small>Status: ${request.status}</small>
+      </div>
+      <div>
+        <button onclick="declineOwnership(${index})">Avslå</button>
+      </div>
+    </div>
+  `).join("");
 }
 
-function train(){
- let amount=Math.max(1,Math.floor(multiplier()));
- data.strength+=amount;
- data.total+=amount;
- data.coins+=Math.max(1,Math.floor(amount/2));
- data.bodyProgress+=amount;
+function declineOwnership(index){
+  const requests=JSON.parse(
+    localStorage.getItem("fatgym_ownership_requests") || "[]"
+  );
 
- if(data.bodyProgress>=10000){
-  data.bodyTier++;
-  data.bodyProgress=0;
- }
+  if(!requests[index])return;
 
- render();
- save();
+  requests[index].status="declined";
+
+  localStorage.setItem(
+    "fatgym_ownership_requests",
+    JSON.stringify(requests)
+  );
+
+  renderOwnershipRequests();
 }
 
-function upgradeCost(u){
- return Math.floor(u.baseCost*Math.pow(u.growth,data[u.key]||0));
-}
-
-function buyUpgrade(key){
- const u=upgradeTypes.find(x=>x.key===key);
- if(!u)return;
-
- const cost=upgradeCost(u);
- if(data.coins<cost)return;
-
- data.coins-=cost;
- data[key]=(data[key]||0)+1;
- render();
- save();
-}
-
-function buyPet(index){
- const p=pets[index];
- if(!p||data.petsOwned.includes(index))return;
- if(data.coins<p.cost)return;
-
- data.coins-=p.cost;
- data.petsOwned.push(index);
- data.pet=index+1;
- render();
- save();
-}
-
-function equipPet(index){
- if(!data.petsOwned.includes(index))return;
- data.pet=index+1;
- render();
- save();
-}
-
-function buyWorld(index){
- const w=worlds[index];
- if(!w)return;
- if(data.world>=index)return;
- if(data.total<w.cost)return;
-
- data.world=index;
- render();
- save();
-}
-
-function rebirthCost(){
- return Math.floor(10000*Math.pow(1.5,data.rebirths));
-}
-
-function rebirth(){
- const cost=rebirthCost();
- if(data.strength<cost)return;
-
- if(!confirm("Er du sikker på at du vil gjøre Rebirth?"))return;
-
- data.strength=0;
- data.rebirths++;
- data.upgrades=0;
- data.machines=0;
- data.protein=0;
- data.coach=0;
- data.golden=0;
- data.turbo=0;
- data.megaProtein=0;
- data.titanWeights=0;
- data.robotTrainer=0;
- data.cosmicEnergy=0;
- data.pet=0;
- data.rare=false;
-
- render();
- save();
-}
-
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- render();
-}
-
-function render(){
- document.getElementById("strength").textContent=formatNumber(data.strength);
- document.getElementById("coins").textContent=formatNumber(data.coins);
- document.getElementById("rebirths").textContent=formatNumber(data.rebirths);
- document.getElementById("gain").textContent=formatNumber(multiplier());
- document.getElementById("total").textContent=formatNumber(data.total);
- document.getElementById("multiplier").textContent="x"+formatNumber(multiplier());
- document.getElementById("rebirthCost").textContent=formatNumber(rebirthCost());
-
- document.getElementById("character").textContent=
-  data.bodyTier>=8?"🦸":data.bodyTier>=4?"💪":"🧍";
-
- const rankIndex=Math.min(ranks.length-1,Math.floor(data.total/10000));
- const rankGoal=(rankIndex+1)*10000;
- document.getElementById("rank").textContent=ranks[rankIndex];
- document.getElementById("rankText").textContent=
-  formatNumber(data.total)+" / "+formatNumber(rankGoal);
- document.getElementById("rankProgress").style.width=
-  Math.min(100,(data.total%10000)/100)+"%";
-
- document.getElementById("upgradeList").innerHTML=upgradeTypes.map(u=>{
-  const cost=upgradeCost(u);
-  return `<div class="item">
-   <div><strong>${u.name}</strong><br>
-   <span class="small">${u.description} • Nivå ${data[u.key]||0}</span><br>
-   <span class="small">Pris: ${formatNumber(cost)} mynter</span></div>
-   <button ${data.coins<cost?"disabled":""} onclick="buyUpgrade('${u.key}')">Kjøp</button>
-  </div>`;
- }).join("");
-
- document.getElementById("petList").innerHTML=pets.map((p,i)=>{
-  const owned=data.petsOwned.includes(i);
-  return `<div class="item">
-   <div><strong>${p.name}</strong><br>
-   <span class="small">Bonus x${p.bonus} • ${owned?"Eid":"Pris: "+formatNumber(p.cost)}</span></div>
-   ${owned?
-    `<button onclick="equipPet(${i})">${data.pet===i+1?"Valgt":"Bruk"}</button>`:
-    `<button ${data.coins<p.cost?"disabled":""} onclick="buyPet(${i})">Kjøp</button>`}
-  </div>`;
- }).join("");
-
- document.getElementById("worldList").innerHTML=worlds.map((w,i)=>{
-  const unlocked=data.world>=i;
-  return `<div class="item">
-   <div><strong>${w.name}</strong><br>
-   <span class="small">${unlocked?"Låst opp":"Krever "+formatNumber(w.cost)+" total styrke"}</span></div>
-   ${unlocked?
-    `<button disabled>Valgt / Låst opp</button>`:
-    `<button ${data.total<w.cost?"disabled":""} onclick="buyWorld(${i})">Lås opp</button>`}
-  </div>`;
- }).join("");
-
- const unlocks=[
-  ["🔥 Inferno",100000,"x2 styrke"],
-  ["⚡ Lynhastighet",1000000,"Automatisk trening hvert sekund"],
-  ["🧬 DNA-forbedring",10000000,"x1,10 styrke"],
-  ["👑 Konge-trening",100000000,"x5 styrke"]
- ];
-
- document.getElementById("unlockList").innerHTML=unlocks.map(u=>
-  `<div class="item"><div><strong>${u[0]}</strong><br>
-  <span class="small">${u[2]}</span></div>
-  <span>${data.total>=u[1]?"✅ Låst opp":"🔒 "+formatNumber(u[1])}</span></div>`
- ).join("");
-
- renderOwnership();
-}
-
-function renderOwnership(){
- const owner=localStorage.getItem("fatgym_owner")||"Spillets eier";
- const requests=JSON.parse(localStorage.getItem("fatgym_requests")||"[]");
-
- document.getElementById("ownerDisplay").textContent=owner;
-
- document.getElementById("requestList").innerHTML=requests.length?
- requests.map((r,i)=>`
-  <div class="item">
-   <div><strong>${r.name}</strong><br>
-   <span class="small">Status: ${r.status}</span></div>
-   ${r.status==="Venter"?
-    `<div>
-     <button class="green" onclick="approveRequest(${i})">Godta</button>
-     <button class="danger" onclick="rejectRequest(${i})">Avslå</button>
-    </div>`:""}
-  </div>`).join("")
- :"<p>Ingen kjøpsforespørsler.</p>";
-}
-
-function sendPurchaseRequest(){
- const name=prompt("Skriv inn navnet ditt:");
- if(!name)return;
-
- const requests=JSON.parse(localStorage.getItem("fatgym_requests")||"[]");
- requests.push({
-  name:name,
-  price:500,
-  status:"Venter",
-  date:new Date().toISOString()
- });
-
- localStorage.setItem("fatgym_requests",JSON.stringify(requests));
- document.getElementById("purchaseMessage").textContent=
-  "Kjøpsforespørselen er registrert i denne nettleseren.";
- renderOwnership();
-}
-
-function approveRequest(index){
- const requests=JSON.parse(localStorage.getItem("fatgym_requests")||"[]");
- const request=requests[index];
- if(!request||request.status!=="Venter")return;
-
- alert("Dette er bare en demonstrasjon. Betalingen på 500 kr er ikke gjennomført, og eierskapet blir derfor ikke overført.");
-}
-
-function rejectRequest(index){
- const requests=JSON.parse(localStorage.getItem("fatgym_requests")||"[]");
- if(!requests[index])return;
-
- requests[index].status="Avslått";
- localStorage.setItem("fatgym_requests",JSON.stringify(requests));
- renderOwnership();
-}
-
-document.addEventListener("keydown",e=>{
- if(e.code==="Space"&&!e.repeat&&
- !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
-  e.preventDefault();
-  train();
- }
-});
-
-setInterval(()=>{
- if(data.total>=1000000){
-  train();
- }
-},1000);
-
-render();
+renderOwnershipRequests();
 </script>
-
-</body>
-</html>
